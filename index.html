@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Trading Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>📊 Portfolio Pro</h2>
+        </div>
+        <nav>
+            <a href="#dashboard" class="nav-item active" onclick="showSection('dashboard')">
+                <span>📈</span> Dashboard
+            </a>
+            <a href="#open-positions" class="nav-item" onclick="showSection('open-positions')">
+                <span>🔓</span> Positions ouvertes
+            </a>
+            <a href="#closed-positions" class="nav-item" onclick="showSection('closed-positions')">
+                <span>✅</span> Positions fermées
+            </a>
+            <a href="#analytics" class="nav-item" onclick="showSection('analytics')">
+                <span>📊</span> Analytique
+            </a>
+        </nav>
+        <div class="params">
+            <h3>Paramètres</h3>
+            <p><strong>Commission achat:</strong> 0.99%</p>
+            <p><strong>Commission vente:</strong> 0.99%</p>
+            <p><strong>TVA plus-value:</strong> 15%</p>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="header">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn-export" onclick="exportToCSV()">📥 Exporter CSV</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card primary">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <h3>Investissement Total</h3>
+                        <p class="stat-value" id="dash-total-invest">0.00 DH</p>
+                    </div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <h3>Valeur Actuelle</h3>
+                        <p class="stat-value" id="dash-current-value">0.00 DH</p>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-content">
+                        <h3>PNL Total</h3>
+                        <p class="stat-value" id="dash-total-pnl">0.00 DH</p>
+                    </div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-content">
+                        <h3>Performance</h3>
+                        <p class="stat-value" id="dash-performance">0.00%</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Répartition du Portefeuille</h3>
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Performance PNL</h3>
+                    <canvas id="pnlChart"></canvas>
+                </div>
+            </div>
+
+            <div class="quick-summary">
+                <div class="summary-col">
+                    <h3>🔓 Positions Ouvertes</h3>
+                    <div class="summary-item">
+                        <span>Nombre:</span>
+                        <strong id="dash-open-count">0</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Investissement:</span>
+                        <strong id="dash-open-invest">0.00 DH</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>PNL Non Réalisé:</span>
+                        <strong id="dash-open-pnl">0.00 DH</strong>
+                    </div>
+                </div>
+                <div class="summary-col">
+                    <h3>✅ Positions Fermées</h3>
+                    <div class="summary-item">
+                        <span>Nombre:</span>
+                        <strong id="dash-closed-count">0</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Investissement:</span>
+                        <strong id="dash-closed-invest">0.00 DH</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>PNL Réalisé:</span>
+                        <strong id="dash-closed-pnl">0.00 DH</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Open Positions Section -->
+        <section id="open-positions" class="section">
+            <div class="header">
+                <h1>Positions Ouvertes</h1>
+                <button class="btn-primary" onclick="addOpenRow()">➕ Nouvelle Position</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Prix Achat (DH)</th>
+                            <th>Prix Actuel (DH)</th>
+                            <th>Quantité</th>
+                            <th>Investissement</th>
+                            <th>Valeur Actuelle</th>
+                            <th>PNL</th>
+                            <th>PNL %</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="openTableBody">
+                        <tr>
+                            <td><input type="text" placeholder="Action" onchange="calculateOpen(this)"></td>
+                            <td><input type="number" step="0.01" placeholder="0.00" onchange="calculateOpen(this)"></td>
+                            <td><input type="number" step="0.01" placeholder="0.00" onchange="calculateOpen(this)"></td>
+                            <td><input type="number" step="1" placeholder="0" onchange="calculateOpen(this)"></td>
+                            <td class="result">0.00 DH</td>
+                            <td class="result">0.00 DH</td>
+                            <td class="result">0.00 DH</td>
+                            <td class="result">0.00%</td>
+                            <td><button class="btn-delete" onclick="deleteRow(this, 'open')">🗑️</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Closed Positions Section -->
+        <section id="closed-positions" class="section">
+            <div class="header">
+                <h1>Positions Fermées</h1>
+                <button class="btn-primary" onclick="addClosedRow()">➕ Nouvelle Transaction</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Prix Achat (DH)</th>
+                            <th>Prix Vente (DH)</th>
+                            <th>Quantité</th>
+                            <th>Coût Achat</th>
+                            <th>Produit Vente</th>
+                            <th>Plus-value Brute</th>
+                            <th>TVA (15%)</th>
+                            <th>Gain Net</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="closedTableBody">
+                        <tr>
+                            <td><input type="text" placeholder="Action" onchange="calculateClosed(this)"></td>
+                            <td><input type="number" step="0.01" placeholder="0.00" onchange="calculateClosed(this)"></td>
+                            <td><input type="number" step="0.01" placeholder="0.00" onchange="calculateClosed(this)"></td>
+                            <td><input type="number" step="1" placeholder="0" onchange="calculateClosed(this)"></td>
+                            <td class="result">0.00 DH</td>
+                            <td class="result">0.00 DH</td>
+                            <td class="result">0.00 DH</td>
+                            <td class="result">0.00 DH</td>
+                            <td class="result">0.00 DH</td>
+                            <td><button class="btn-delete" onclick="deleteRow(this, 'closed')">🗑️</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="section">
+            <div class="header">
+                <h1>Analytique Avancée</h1>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Top 5 Positions par Valeur</h3>
+                    <canvas id="topPositionsChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Distribution Gains/Pertes</h3>
+                    <canvas id="gainsDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="analytics-stats">
+                <div class="analytics-card">
+                    <h3>Statistiques de Trading</h3>
+                    <div class="stat-row">
+                        <span>Taux de réussite:</span>
+                        <strong id="win-rate">0%</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Gain moyen par trade:</span>
+                        <strong id="avg-win">0.00 DH</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Perte moyenne par trade:</span>
+                        <strong id="avg-loss">0.00 DH</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Plus gros gain:</span>
+                        <strong id="max-win">0.00 DH</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Plus grosse perte:</span>
+                        <strong id="max-loss">0.00 DH</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
